@@ -2,12 +2,13 @@ import './App.css'
 import Navbar from './Navbar'
 import Project from './Project'
 import Task from './Task'
-import { Route, Routes } from "react-router-dom" 
+import { Route, Routes } from "react-router-dom"
 import ProjectForm from './ProjectForm'
 import TaskForm from './TaskForm'
 import Sidebar from "./Sidebar";
 import AllTasks from './AllTasks';
 import Dashboard from './Dashboard';
+import DocumentEditor from './DocumentEditor';
 
 function App() {
 
@@ -29,6 +30,7 @@ function App() {
         <Route path="/projects/:projectId/tasks/create" element={<TaskForm />} />
         <Route path="/projects/:projectId/tasks/edit/:taskId" element={<TaskForm />} />
         <Route path="/project/edit/:id" element={<ProjectForm />} />
+        <Route path="/document/:documentId/edit" element={<DocumentEditor />} />
       </Routes>
     </div>
     </div>

@@ -14,7 +14,13 @@ public class CorsConfig {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/**")
-                        .allowedOrigins("http://localhost:5173")
+                        .allowedOrigins(
+                            "http://localhost:5173",      // Frontend
+                            "http://localhost:9980",      // Collabora
+                            "http://localhost:8080",      // Backend (for dev)
+                            "http://host.docker.internal:5173",
+                            "http://host.docker.internal:9980"
+                        )
                         .allowedMethods("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS")
                         .allowedHeaders("*")
                         .allowCredentials(true);

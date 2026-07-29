@@ -1,6 +1,7 @@
 import axios from "axios";
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import DocumentList from "./DocumentList";
 
 function Tasks() {
   const navigate = useNavigate();
@@ -211,6 +212,9 @@ function Tasks() {
           </div>
         </div>
       </div>
+
+      {/* Document Section */}
+      <DocumentList projectId={projectId} />
     </div>
   );
 }

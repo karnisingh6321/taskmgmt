@@ -96,3 +96,6 @@ logs/
 # Application specific
 application-local.properties
 application-local.yml
+
+# Uploaded files
+uploads/

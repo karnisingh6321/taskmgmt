@@ -1,0 +1,86 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: taskmgmt-postgres
+    environment:
+      POSTGRES_DB: taskmgmt
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: Admin@123
+    ports:
+      - "5433:5432"  # Changed to 5433 to avoid conflict
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - taskmgmt-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Spring Boot Backend
+  backend:
+    build:
+      context: ./taskmgmt
+      dockerfile: Dockerfile
+    container_name: taskmgmt-backend
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/taskmgmt
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: Admin@123
+      # Use localhost for browser access (not docker service name)
+      COLLABORA_URL: http://localhost:9980
+      # Important: Use the backend container's service name for WOPI callbacks
+      # Collabora will call this via Docker network
+      SERVER_URL: http://backend:8080
+      WOPI_SECRET: your-secret-key-change-this-in-production-must-be-at-least-256-bits
+      # Set server host to 0.0.0.0 to accept connections from anywhere in Docker network
+      SERVER_ADDRESS: 0.0.0.0
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - taskmgmt-network
+    volumes:
+      - ./uploads:/app/uploads
+
+  # React Frontend
+  frontend:
+    build:
+      context: ./taskmgmt-frontend
+      dockerfile: Dockerfile
+    container_name: taskmgmt-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    networks:
+      - taskmgmt-network
+
+  # Collabora Online
+  collabora:
+    image: collabora/code:latest
+    container_name: taskmgmt-collabora
+    ports:
+      - "9980:9980"
+    environment:
+      # Simple configuration for local development
+      - dictionaries=en_US
+      - extra_params=--o:ssl.enable=false --o:ssl.termination=false
+    networks:
+      - taskmgmt-network
+    cap_add:
+      - MKNOD
+    tty: true
+
+networks:
+  taskmgmt-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
